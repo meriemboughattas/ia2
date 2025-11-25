@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Galerie de produits — 3 cartes</title>
+    <style>
+         :root {
+            --bg: #f5f7fb;
+            --card-bg: #ffffff;
+            --text: #0f1724;
+            --muted: #64748b;
+            --accent: #6c5ce7;
+            --glass: rgba(255, 255, 255, 0.6);
+            --shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+        }
+        
+        [data-theme="dark"] {
+            --bg: #0b1220;
+            --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            --text: #e6eef8;
+            --muted: #9aa9bf;
+            --accent: #8b5cf6;
+            --glass: rgba(255, 255, 255, 0.03);
+            --shadow: 0 10px 30px rgba(2, 6, 23, 0.6);
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        html,
+        body {
+            height: 100%
+        }
+        
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: linear-gradient(180deg, var(--bg), color-mix(in srgb, var(--bg) 70%, #ffffff 0%));
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            padding: 40px 20px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .container {
+            width: min(1100px, 100%);
+        }
+        
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        
+        h1 {
+            font-size: 20px;
+            margin: 0
+        }
+        
+        p.lead {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 13px
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+        
+        .toggle {
+            display: inline-grid;
+            grid-auto-flow: column;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .switch {
+            --w: 46px;
+            --h: 26px;
+            width: var(--w);
+            height: var(--h);
+            background: linear-gradient(180deg, var(--glass), transparent);
+            border-radius: 999px;
+            padding: 3px;
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+        
+        .knob {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            box-shadow: 0 2px 6px rgba(2, 6, 23, 0.12);
+            transform: translateX(0);
+            transition: transform .25s ease
+        }
+        
+        [data-theme="dark"] .knob {
+            transform: translateX(18px)
+        }
+        /* Grid */
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        @media (max-width:900px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+        
+        @media (max-width:600px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+        /* Card */
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform .35s cubic-bezier(.2, .9, .3, 1), box-shadow .35s;
+            transform: translateY(12px);
+            opacity: 0;
+            /* start hidden for fade-in */
+        }
+        
+        .card.revealed {
+            transform: none;
+            opacity: 1;
+            transition: transform .5s cubic-bezier(.2, .9, .3, 1), opacity .6s
+        }
+        
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(16, 24, 40, 0.18)
+        }
+        
+        .media {
+            height: 180px;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, rgba(110, 86, 255, 0.12), rgba(108, 92, 231, 0.06));
+            position: relative;
+        }
+        
+        .media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block
+        }
+        
+        .badge {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            background: var(--accent);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600
+        }
+        
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: 16px
+        }
+        
+        .price {
+            font-weight: 700
+        }
+        
+        .desc {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 8px 0 14px
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 0;
+            font-weight: 600;
+            cursor: pointer;
+            background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 70%, black 0%));
+            color: white
+        }
+        
+        .btn.ghost {
+            background: transparent;
+            border: 1px solid color-mix(in srgb, var(--muted) 30%, transparent);
+            color: var(--text)
+        }
+        /* Hover reveal details */
+        
+        .hover-panel {
+            position: absolute;
+            inset: auto 0 0 0;
+            padding: 12px;
+            background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.04));
+            transform: translateY(12px);
+            opacity: 0;
+            transition: transform .28s, opacity .28s
+        }
+        
+        .card:hover .hover-panel {
+            transform: none;
+            opacity: 1
+        }
+        /* small utilities */
+        
+        .price-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px
+        }
+        /* subtle focus styles */
+        
+        .btn:focus {
+            outline: 3px solid color-mix(in srgb, var(--accent) 20%, transparent);
+            outline-offset: 2px
+        }
+        /* accessibility helper */
+        
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="app">
+        <header>
+            <div>
+                <h1>Galerie de produits</h1>
+                <p class="lead">3 cartes interactives — effets de survol, bascule thème et animations en fondu</p>
+            </div>
+            <div class="toolbar">
+                <div class="toggle" aria-hidden="true">
+                    <span style="font-size:13px;color:var(--muted)">Thème</span>
+                    <button id="themeSwitch" class="switch" aria-pressed="false" aria-label="Basculer thème clair/sombre">
+            <span class="knob" aria-hidden="true"></span>
+          </button>
+                </div>
+                <button id="prefersReduced" title="Réduire les animations" aria-pressed="false" class="switch" style="--w:42px;--h:26px;padding:3px">
+          <span class="knob" style="width:14px;height:14px"></span>
+        </button>
+            </div>
+        </header>
+
+        <main>
+            <section class="grid" id="products">
+
+                <article class="card" tabindex="0" aria-labelledby="p1" data-delay="80">
+                    <div class="media">
+                        <span class="badge">Nouveauté</span>
+                        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='400'><defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='%236c5ce7' stop-opacity='0.9'/><stop offset='1' stop-color='%23a29bfe' stop-opacity='0.8'/></linearGradient></defs><rect width='100%' height='100%' fill='url(%23g)' rx='10'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='28' fill='white'>Montre Classique</text></svg>"
+                            alt="Montre classique" />
+                    </div>
+                    <h3 id="p1">Montre Classique</h3>
+                    <div class="desc">Boîtier en acier, bracelet cuir, mouvement automatique. Élégance intemporelle.</div>
+                    <div class="price-row">
+                        <div class="price">1200 TND</div>
+                        <div style="color:var(--muted);font-size:13px">En stock</div>
+                    </div>
+                    <div class="hover-panel">
+                        <div class="actions">
+                            <button class="btn">Ajouter</button>
+                            <button class="btn ghost">Détails</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="card" tabindex="0" aria-labelledby="p2" data-delay="160">
+                    <div class="media">
+                        <span class="badge">Meilleur choix</span>
+                        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='400'><defs><linearGradient id='g2' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='%2300b894' stop-opacity='0.95'/><stop offset='1' stop-color='%232dd4bf' stop-opacity='0.8'/></linearGradient></defs><rect width='100%' height='100%' fill='url(%23g2)' rx='10'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='28' fill='white'>Bracelet Sport</text></svg>"
+                            alt="Bracelet sport" />
+                    </div>
+                    <h3 id="p2">Bracelet Sport</h3>
+                    <div class="desc">Résistant à l'eau, capteur de fréquence cardiaque et autonomie longue durée.</div>
+                    <div class="price-row">
+                        <div class="price">420 TND</div>
+                        <div style="color:var(--muted);font-size:13px">Dernières unités</div>
+                    </div>
+                    <div class="hover-panel">
+                        <div class="actions">
+                            <button class="btn">Ajouter</button>
+                            <button class="btn ghost">Détails</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="card" tabindex="0" aria-labelledby="p3" data-delay="240">
+                    <div class="media">
+                        <span class="badge">Édition limitée</span>
+                        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='400'><defs><linearGradient id='g3' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='%23ff7b54' stop-opacity='0.95'/><stop offset='1' stop-color='%23ffd36b' stop-opacity='0.85'/></linearGradient></defs><rect width='100%' height='100%' fill='url(%23g3)' rx='10'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='28' fill='white'>Lunettes</text></svg>"
+                            alt="Lunettes de soleil" />
+                    </div>
+                    <h3 id="p3">Lunettes de Soleil</h3>
+                    <div class="desc">Monture légère, verres polarisés et style moderne pour toutes occasions.</div>
+                    <div class="price-row">
+                        <div class="price">290 TND</div>
+                        <div style="color:var(--muted);font-size:13px">Expédition 24h</div>
+                    </div>
+                    <div class="hover-panel">
+                        <div class="actions">
+                            <button class="btn">Ajouter</button>
+                            <button class="btn ghost">Détails</button>
+                        </div>
+                    </div>
+                </article>
+
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Theme toggle with persistence
+        (function() {
+            const root = document.documentElement;
+            const app = document.getElementById('app');
+            const switchBtn = document.getElementById('themeSwitch');
+            const reduceBtn = document.getElementById('prefersReduced');
+
+            // initialize
+            const stored = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (stored === 'dark' || (stored === null && prefersDark)) document.documentElement.setAttribute('data-theme', 'dark');
+
+            function setPressed(btn, val) {
+                btn.setAttribute('aria-pressed', String(!!val));
+            }
+            setPressed(switchBtn, document.documentElement.getAttribute('data-theme') === 'dark');
+
+            switchBtn.addEventListener('click', () => {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (isDark) {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                }
+                setPressed(switchBtn, !isDark);
+            });
+
+            // reduced motion toggle (simple preference stored locally)
+            const reduced = localStorage.getItem('reducedMotion') === 'true';
+            if (reduced) document.body.style.transition = 'none';
+            setPressed(reduceBtn, reduced);
+            reduceBtn.addEventListener('click', () => {
+                const now = document.body.style.transition === 'none';
+                if (now) {
+                    document.body.style.transition = '';
+                    localStorage.setItem('reducedMotion', 'false');
+                    setPressed(reduceBtn, false);
+                } else {
+                    document.body.style.transition = 'none';
+                    localStorage.setItem('reducedMotion', 'true');
+                    setPressed(reduceBtn, true);
+                }
+            });
+
+            // Fade-in reveal using IntersectionObserver
+            const cards = document.querySelectorAll('.card');
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('reducedMotion') === 'true';
+
+            if (prefersReducedMotion) {
+                cards.forEach(c => c.classList.add('revealed'));
+            } else {
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const el = entry.target;
+                            const delay = Number(el.dataset.delay) || 0;
+                            setTimeout(() => el.classList.add('revealed'), delay);
+                            io.unobserve(el);
+                        }
+                    });
+                }, {
+                    threshold: 0.18
+                });
+                cards.forEach(c => io.observe(c));
+            }
+
+            // keyboard accessibility: pressing Enter/Space on a card simulates click on first btn
+            cards.forEach(card => {
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        const btn = card.querySelector('.btn');
+                        if (btn) btn.click();
+                    }
+                });
+            });
+
+            // simple action hooks
+            document.querySelectorAll('.btn').forEach(b => {
+                b.addEventListener('click', (ev) => {
+                    const txt = ev.currentTarget.textContent.trim();
+                    if (txt === 'Ajouter') {
+                        // small feedback
+                        ev.currentTarget.textContent = 'Ajouté ✓';
+                        setTimeout(() => ev.currentTarget.textContent = 'Ajouter', 1200);
+                    } else {
+                        alert('Ouvrir la page de détails — exemple');
+                    }
+                });
+            });
+
+        })();
+    </script>
+</body>
+
+</html>
